@@ -10,12 +10,18 @@
 
   <body>
     <div id="root">
+      
     </div>
+    <select id = "episode-select">
+      <option value = "">-- Select Episode --</option>
+    </select>
+    <input id="search" placeholder="your search term ..." />
+    <p id = "result-count"></p>
     <ul id="episodes-0-100"></ul>
     <!-- Loads a provided function called getAllEpisodes() which returns all episodes -->
     <script src="episodes.js"></script>
 
     <!-- Loads YOUR javascript code -->
-    <script src="script.js"></script>
+    <script type="module" src="script.js"></script>
   </body>
 </html>
