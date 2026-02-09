@@ -1,17 +1,62 @@
 // ----- STATE -----
 const searchState = {
-  episodes: getAllEpisodes(),
+  episodes: [],
   searchTerm: "",
   selectedEpisodeId: null,
+  isLoading: true,
+  hasError: false
 };
 
 // ----- DOM REFERENCE -----
 const episodeContainer = document.getElementById("episodes-0-100");
 const searchBox = document.getElementById("search");
 const episodeSelect = document.getElementById("episode-select");
+const loadingMessage = document.getElementById("loading-message");
+const errorMessage = document.getElementById("error-message");
 
+// ----- FETCH EPISODES FROM API -----
+async function fetchEpisodes() {
+  try {
+    showLoading();
+    const response = await fetch('https://api.tvmaze.com/shows/82/episodes');
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+    const data = await response.json();
+    searchState.episodes = data;
+    searchState.isLoading = false;
+    hideLoading();
+    populateEpisodeSelect();
+    render();
+  } catch (error) {
+    console.error('Error fetching episodes:', error);
+    searchState.hasError = true;
+    searchState.isLoading = false;
+    showError();
+  }
+}
+
+// ----- SHOW/HIDE LOADING & ERROR MESSAGES -----
+function showLoading() {
+  loadingMessage.style.display = 'block';
+  errorMessage.style.display = 'none';
+  episodeContainer.style.display = 'none';
+}
+
+function hideLoading() {
+  loadingMessage.style.display = 'none';
+  episodeContainer.style.display = 'grid';
+}
+
+function showError() {
+  loadingMessage.style.display = 'none';
+  errorMessage.style.display = 'block';
+  episodeContainer.style.display = 'none';
+}
 // ---- POPULATE SELECT DROPDOWN -----
 function populateEpisodeSelect() {
+  episodeSelect.innerHTML = '<option value=">-- Select Episode --</option>';
+  
   searchState.episodes.forEach((episode) => {
     const option = document.createElement("option");
     option.value = episode.id;
@@ -53,6 +98,10 @@ function episodeCard(episode) {
 
 // ----- RENDER FUNCTION -----
 const render = () => {
+  if (searchState.isLoading || searchState.hasError) {
+    return;
+  }
+  
   episodeContainer.innerHTML = "";
 
   let episodesToDisplay = searchState.episodes;
@@ -113,24 +162,26 @@ function handleSelectChange(event) {
   }
   render();
 }
-searchBox.addEventListener("input", handleInput);
-episodeSelect.addEventListener("change", handleSelectChange);
 
-populateEpisodeSelect();
-render();
-
-//You can edit ALL of the code here
+// ----- ADD TVMAZE CREDIT -----
 function addTVMazeCredit(container) {
   const credit = document.createElement("p");
   credit.innerHTML =
-    'Data from <a href="https://www.tvmaze.com/api#licensing" target="_blank">TVMaze.com</a>';
+    'Data from <a href="https://www.tvmaze.com" target="_blank">TVMaze.com</a>';
   credit.style.textAlign = "center";
   credit.style.marginTop = "20px";
   container.appendChild(credit);
 }
 
+// ----- INITIALIZE APP -----
+searchBox.addEventListener("input", handleInput);
+episodeSelect.addEventListener("change", handleSelectChange);
+
 const rootElem = document.getElementById("root");
 addTVMazeCredit(rootElem);
+
+fetchEpisodes();
+
 
 /* 
 function makePageForEpisodes(episodeList) {

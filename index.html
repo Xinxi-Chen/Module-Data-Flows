@@ -9,24 +9,29 @@
   </head>
 
   <body>
-    <div id="root">
-      
+    <!-- Message container (loading/error) -->
+    <div id="message-container">
+      <p id="loading-message">Loading episodes...</p>
+      <p id="error-message" style="display: none; color: red;">
+        Error loading episodes. Please try again later.
+      </p>
     </div>
+
+    <div id="root"></div>
     
     <div class="search-controls">
-  <select id="episode-select">
+    <select id="episode-select">
     <option value="">-- Select Episode --</option>
-  </select>
+    </select>
 
-  <input id="search" placeholder="your search term ..." />
+    <input id="search" placeholder="your search term ..." />
 
-  <p id="result-count"></p>
-</div>
+    <p id="result-count"></p>
+    </div>
 
     <ul id="episodes-0-100"></ul>
-    <!-- Loads a provided function called getAllEpisodes() which returns all episodes -->
-    <script src="episodes.js"></script>
 
+   
     <!-- Loads YOUR javascript code -->
     <script type="module" src="script.js"></script>
   </body>
